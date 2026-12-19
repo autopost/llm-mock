@@ -487,6 +487,8 @@ Multiple interactions (from different requests) are stored in the same file. Re-
 | OpenAI | `api.openai.com/v1/chat/completions` | Supported |
 | Streaming (`stream=True`) | Anthropic + OpenAI | Supported |
 
+Works with both generations of the official SDKs: older releases that send requests through `httpx`, and `anthropic>=1.0` / `openai>=3.0`, which use `httpx2`. llm-mock intercepts both.
+
 ---
 
 ## Comparison

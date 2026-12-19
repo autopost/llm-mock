@@ -6,6 +6,7 @@ from typing import Literal
 
 import respx
 
+from llm_mock.httpx2_bridge import bridge
 from llm_mock.matcher import DEFAULT_MATCH_ON
 from llm_mock.providers import anthropic as anthropic_provider
 from llm_mock.providers import openai as openai_provider
@@ -30,4 +31,5 @@ def llm_mock(
             anthropic_provider._build_route(router, mode, fixture, match_on)
         if provider in ("openai", "all"):
             openai_provider._build_route(router, mode, fixture, match_on)
-        yield router
+        with bridge(router):
+            yield router
