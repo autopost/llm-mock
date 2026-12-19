@@ -384,6 +384,14 @@ with llm_mock(mode="replay", fixture="tests/fixtures/summary",
     ...
 ```
 
+The pytest marker accepts the same `match_on` argument:
+
+```python
+@pytest.mark.llm_replay(fixture="summary", match_on=["model", "messages"])
+def test_summary():
+    ...
+```
+
 **Supported fields:**
 
 | Field | Default | Description |

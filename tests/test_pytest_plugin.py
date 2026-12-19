@@ -159,3 +159,36 @@ def test_unmarked_test_unaffected(pytester):
 
     result = pytester.runpytest("-v")
     result.assert_outcomes(passed=1)
+
+
+def test_marker_forwards_match_on(pytester):
+    # Fixture hashed without temperature; request sends a non-default temperature.
+    fixtures_dir = pytester.path / "fixtures"
+    fixtures_dir.mkdir()
+    match_on = ["model", "messages"]
+    interaction = Interaction(
+        hash=make_hash(REQUEST, match_on),
+        request=REQUEST,
+        response=RESPONSE,
+        recorded_at="2026-05-16T00:00:00+00:00",
+    )
+    save(fixtures_dir / "greet", "anthropic", interaction)
+    request = {**REQUEST, "temperature": 0.2}
+
+    pytester.makepyfile(f"""
+        import httpx
+        import pytest
+
+        @pytest.mark.llm_replay(fixture="greet", match_on={match_on})
+        def test_example():
+            response = httpx.post(
+                "{ANTHROPIC_URL}",
+                json={request},
+                headers={{"x-api-key": "test"}},
+            )
+            assert response.status_code == 200
+            assert response.json()["content"][0]["text"] == "Hi!"
+    """)
+
+    result = pytester.runpytest("-v")
+    result.assert_outcomes(passed=1)

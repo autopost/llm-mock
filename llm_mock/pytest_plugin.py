@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from llm_mock.context_manager import llm_mock
+from llm_mock.matcher import DEFAULT_MATCH_ON
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -19,7 +20,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers",
-        "llm_replay(fixture, mode='replay', provider='all'): mock LLM API calls from a fixture file",
+        "llm_replay(fixture, mode='replay', provider='all', match_on=('model', 'messages', 'temperature')): mock LLM API calls from a fixture file",
     )
 
 
@@ -38,9 +39,10 @@ def pytest_runtest_call(item: pytest.Item):
 
     mode = marker.kwargs.get("mode", "replay")
     provider = marker.kwargs.get("provider", "all")
+    match_on = marker.kwargs.get("match_on", DEFAULT_MATCH_ON)
     fixture_path = _resolve_fixture_path(fixture_name, item)
 
-    with llm_mock(mode=mode, fixture=str(fixture_path), provider=provider):
+    with llm_mock(mode=mode, fixture=str(fixture_path), provider=provider, match_on=match_on):
         return (yield)
 
 
